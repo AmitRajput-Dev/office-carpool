@@ -19,6 +19,18 @@ export async function sendMagicLink(formData: FormData): Promise<never> {
   redirect(`/login?sent=${encodeURIComponent(email)}`);
 }
 
+export async function signInWithGoogle(): Promise<never> {
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_APP_URL;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback` },
+  });
+
+  if (error || !data.url) redirect(`/login?error=${encodeURIComponent(error?.code ?? "google")}`);
+  redirect(data.url);
+}
+
 export async function signOut(): Promise<never> {
   const supabase = await createClient();
   await supabase.auth.signOut();

@@ -15,15 +15,26 @@ In the prototype, auto-booking only ran when someone opened the page. The schedu
 
 Next.js 16 conventions (`proxy.ts` instead of middleware, async `params`/`searchParams`, `PageProps`/`LayoutProps` globals) are in @AGENTS.md.
 
-- `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`. No test runner yet.
+- `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`.
+- `npm run check`: assert-based checks for the IST date, departure and money helpers in `lib/carpool.ts`.
+- `psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql`: RLS/trigger checks run as real `authenticated` riders against the live DB, inside a transaction that rolls back. Re-run after any migration.
 - Regenerate DB types after a migration: `curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" https://api.supabase.com/v1/projects/fvngwytahqdixmfgiwxa/types/typescript | python3 -c 'import sys,json;print(json.load(sys.stdin)["types"])' > lib/supabase/database.types.ts`
 - Prototype preview: `npx serve prototype`, then `preview.html` (rider Ravi), `?user=priya` (second rider; open two tabs to see live sync), `?owner=1` (driver), `?reset=1` (clear data). `dev-shim.js` fakes the `claude.use()` runtime with localStorage.
+
+## App structure
+
+- One page, like the prototype: `app/page.tsx` gates on approval, loads everything with `lib/load-data.ts` (server client), and hands it to `components/carpool-app.tsx`.
+- `CarpoolApp` owns all client state and exposes it through `useCarpool()`; sections (`trips-section`, `plan-section`, `money-section`, `driver-section`) read from it. The tab bar is anchor links to section ids.
+- Writes go straight from the browser Supabase client, so RLS and the booking trigger decide. Every write goes through `run()`, which shows a toast (trigger codes mapped by `friendlyError`) and reloads all data.
+- Live seats: Realtime on `bookings` merges rows into state. Phones drop the socket in the background, so the app also reloads everything on `visibilitychange`.
+- "Now" comes from the server on first render and then ticks every 30 s on the client, so departure locks match during hydration.
 
 ## Auth flow
 
 - `proxy.ts` refreshes the Supabase session on every request and redirects signed-out users to `/login` (`/login` and `/auth/*` are public).
 - Magic link: server action `sendMagicLink` → Supabase's default email → `/auth/callback?code=…` → `exchangeCodeForSession` (PKCE). The link must be opened in the same browser that requested it.
-- Supabase free tier with built-in email: templates can't be edited, mail goes only to the Supabase org's team members, and only 2 emails/hour. Riders need custom SMTP (or Google sign-in) before they can sign in.
+- Google: server action `signInWithGoogle` → Google → `/auth/callback` (same PKCE exchange). The login page shows the Google button only when Supabase reports the provider enabled (`/auth/v1/settings`).
+- Supabase free tier with built-in email: templates can't be edited, mail goes only to the Supabase org's team members, and only 2 emails/hour. Riders sign in with Google; email links are a fallback for the driver.
 - On deploy, set Supabase Auth `site_url` and `uri_allow_list` to the production URL (currently `http://localhost:3000`).
 
 ## Stack (do not change without asking)
