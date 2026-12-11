@@ -1,6 +1,8 @@
 -- Office Carpool — Supabase / Postgres schema
--- Run once in the Supabase SQL editor (enable the pg_cron extension first: Database → Extensions).
+-- Run once in the Supabase SQL editor.
 -- Time zone for all "today" logic: Asia/Kolkata (stored in settings.timezone).
+
+create extension if not exists pg_cron with schema pg_catalog;
 
 -- ─────────────────────────── Types ───────────────────────────
 create type public.trip_slot   as enum ('to', 'back');          -- to = to office (morning), back = back home (evening)
@@ -256,7 +258,9 @@ alter table public.payments enable row level security;
 -- profiles: everyone signed in can read names; you can edit your own name/phone; is_driver is set only via SQL
 create policy profiles_read   on public.profiles for select to authenticated using (true);
 create policy profiles_update on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
-revoke update (is_driver) on public.profiles from authenticated, anon;
+-- Supabase grants table-level UPDATE by default, which overrides column revokes: drop it, grant back only the editable columns.
+revoke update on public.profiles from authenticated, anon;
+grant update (full_name, phone) on public.profiles to authenticated;
 
 -- riders: everyone signed in reads; the driver manages; a rider can rename themself
 create policy riders_read         on public.riders for select to authenticated using (true);

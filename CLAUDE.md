@@ -65,7 +65,8 @@ In the prototype, auto-booking only ran when someone opened the page. The schedu
 
 ## Database gotchas (from supabase/schema.sql)
 
-- `schema.sql` is run-once and not idempotent (`create type`, settings insert, `alter publication`, `cron.schedule`). Requires `pg_cron` enabled first. After it's applied, schema changes go in new migration files.
+- `schema.sql` is run-once and not idempotent (`create type`, settings insert, `alter publication`, `cron.schedule`). Applied to the live project on 2026-12-11 as `supabase/migrations/20261211000000_init.sql`; schema changes now go in new migration files. Apply with `psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 --single-transaction -f <file>` (env from `.env.local`).
+- Supabase grants `anon`/`authenticated` table-level privileges on every new public table by default. Column-level `revoke` is a no-op against that; revoke at table level, then grant the allowed columns back.
 - `auth.uid() is null` is treated as admin by `check_booking` and `guard_rider` (SQL editor, cron, **service-role client**). A service-role call skips the approval check, the departure lock and the fare override. Never use the service role for actions a rider starts. Use the user's session client so RLS and the trigger apply.
 - The trigger raises bare codes: `CAR_FULL`, `DEPARTED`, `NOT_APPROVED`, `DRIVER_ONLY`; `apply_plan` raises `FORBIDDEN`. The UI maps these to human messages.
 - Sign-up trigger `handle_new_user` creates a `profiles` row plus an unapproved `riders` row. The app does not insert these.
