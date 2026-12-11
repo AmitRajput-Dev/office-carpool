@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office carpool</title>
+<meta name="claude:search" content="A shared carpool app for colleagues riding to the office together in one car, built mobile first. Day tabs show each weekday's morning trip to the office and evening trip home, with avatar seat chips and a button to book or cancel. Riders set a Monday to Friday plan (one way or both ways), see their balance, and share the week's list on WhatsApp; the driver records payments and manages passengers, like a small ride-booking app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, modern commuter app; calm, confident, quick to use one-handed.
+   IDEA: a ride-booking app for one car: next ride up top, day tabs, seats as faces.
+   PICTURE: twilight gradient hero with the Madhapur → T-Hub route and the next ride card.
+   COLOUR and TYPE: indigo dusk + sunrise amber on soft grey; Plus Jakarta Sans throughout.
+   LAYOUT: hero, day tabs + two trip cards, weekly plan, money, driver; bottom tab bar on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f8,#0b0e15);--card:light-dark(#fff,#151a25);--soft:light-dark(#f6f7fb,#1b2130);--ink:light-dark(#11131b,#eef0f7);--mut:light-dark(#687084,#97a0b5);--line:light-dark(#e5e7ef,#252c3b);--am:#f59e0b;--amS:light-dark(#fff5df,#2b2212);--pm:light-dark(#5145e5,#8b84ff);--pmS:light-dark(#efeeff,#1d1b3d);--ok:light-dark(#0f8a55,#4fd699);--okS:light-dark(#e3f7ec,#12301f);--bad:light-dark(#d92d20,#ff8a80);--badS:light-dark(#fdecea,#3a1715);--sh:0 1px 2px rgb(16 24 40/.05),0 10px 30px -10px rgb(16 24 40/.12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:700;transition:transform .12s,background .2s}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 12px;width:100%}
+.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);border:1px solid var(--line)}
+.sec{padding:26px 0 0;scroll-margin-top:12px}.sec>h2{font-size:22px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 100% 0,#7c5cff55,transparent 60%),linear-gradient(150deg,#12123a,#2a2380 55%,#4b36c9);color:#fff;padding:22px 0 64px;border-radius:0 0 30px 30px}
+.top{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:#ffffff1f;display:grid;place-items:center;flex:none}
+.top h1{font-size:clamp(24px,5vw,32px);font-weight:800}
+#who{font-size:14px;color:#ffffffc4;margin-top:2px}
+.route{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:14px;font-weight:600}
+.route .ln{flex:1;height:2px;background:repeating-linear-gradient(90deg,#ffffffa0 0 6px,transparent 6px 12px);position:relative}
+.route .ln::after{content:"6 km · 20–30 min";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:12px;color:#ffffffb0;white-space:nowrap}
+.pin{display:flex;align-items:center;gap:6px;white-space:nowrap}.pin i{width:10px;height:10px;border-radius:50%;background:var(--am);box-shadow:0 0 0 4px #f59e0b40}.pin.o i{background:#a99cff;box-shadow:0 0 0 4px #a99cff40}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{font-size:13px;background:#ffffff18;border:1px solid #ffffff22;border-radius:99px;padding:6px 12px;color:#fff;text-decoration:none}
+a.tag{font-weight:700}
+.next{margin-top:-44px;position:relative;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.next .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--amS);color:#b86e00}
+.next.back .ic{background:var(--pmS);color:var(--pm)}
+.next small{display:block;font-size:12px;color:var(--mut);font-weight:600;text-transform:none}
+.next b{font-size:18px;display:block;line-height:1.25}
+.next .st{margin-left:auto;font-size:13px;font-weight:700;padding:6px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.next .st.ok{background:var(--okS);color:var(--ok)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M3 13l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v4H3z"/><circle cx="7.5" cy="17" r="1.8" fill="#f59e0b" stroke="none"/><circle cx="16.5" cy="17" r="1.8" fill="#f59e0b" stroke="none"/></svg></div>
+      <div><h1>Office carpool</h1><div id="who">Connecting…</div></div>
+    </div>
+    <div class="route"><span class="pin"><i></i>Madhapur</span><span class="ln"></span><span class="pin o"><i></i>T-Hub Phase 2</span></div>
+    <div class="tags">
+      <span class="tag">Pickup: ASR Building, Rd No. 14, opp. Yamuna Residency</span>
+      <span class="tag">Office 10:30 am – 7:30 pm</span>
+      <a class="tag" href="https://www.google.com/maps/dir/?api=1&amp;origin=Yamuna+Residency+Ayyappa+Society+Madhapur+Hyderabad&amp;destination=T-Hub+Phase+2+Hyderabad&amp;travelmode=driving" target="_blank" rel="noopener">Open route in Maps ↗</a>
+    </div>
+  </div>
+</header>
+<div class="wrap"><div class="card next" id="next"><div class="ic"></div><div><small>Next ride</small><b>Loading…</b></div></div></div>
+
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.pill{flex:1 0 74px;scroll-snap-align:start;display:grid;justify-items:center;gap:2px;padding:10px 6px 9px;border-radius:16px;background:var(--card);border:1px solid var(--line);position:relative;min-height:auto}
+.pill .dn{font-size:12px;color:var(--mut);font-weight:700}.pill .dd{font-size:20px;font-weight:800}
+.pill .bars{display:grid;gap:3px;width:36px;margin-top:3px}
+.pill .bars i{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c) calc(var(--f)*100%),var(--line) 0)}
+.pill .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pill[aria-pressed=true] .dn{color:inherit;opacity:.7}
+.trips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.trip{padding:16px;display:grid;gap:14px}
+.tt{display:flex;align-items:center;gap:12px}
+.tt .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+.to .ic{background:var(--amS);color:#b86e00}.back .ic{background:var(--pmS);color:var(--pm)}
+.tt b{display:block;font-size:17px}.tt small{font-size:13px;color:var(--mut)}
+.tt .time{margin-left:auto;font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.tt .time small{font-size:13px;margin-left:3px}
+.seatsx{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.st{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:14px;background:var(--soft);font-size:14px;font-weight:700;min-height:44px}
+.st.free{background:none;border:1.5px dashed var(--line);color:var(--mut);font-weight:600}
+.st.me{box-shadow:inset 0 0 0 2px var(--ok)}
+.st span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.st.free .av{background:var(--soft);color:var(--mut)}
+.st button{min-height:28px;height:28px;width:28px;padding:0;border:0;background:var(--badS);color:var(--bad);border-radius:50%;font-size:16px;line-height:1}
+.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.foot .left{font-size:14px;color:var(--mut);font-weight:600}
+.go{flex:1 1 160px;min-height:50px;border:0;font-size:16px;border-radius:14px}
+.to .go:not(:disabled){background:var(--am);color:#1d1300}.back .go:not(:disabled){background:var(--pm);color:#fff}
+.go.cancel{background:var(--badS)!important;color:var(--bad)!important}
+.go:disabled{background:var(--soft)}
+.note{font-size:13px;margin:10px 4px 0}
+.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.wa svg{width:20px;height:20px;flex:none}
+.wa.sm{min-height:40px;padding:0 12px;font-size:14px}
+.status{padding:18px;border-radius:16px;background:var(--card);border:1px dashed var(--line);color:var(--mut)}
+</style>
+<main class="wrap">
+<section class="sec" id="trips">
+  <h2>This week <a class="wa sm" id="waWeek" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>Share</a></h2>
+  <div class="days" id="days" role="group" aria-label="Day"></div>
+  <div class="trips" id="board"><div class="status">Loading this week’s trips…</div></div>
+  <p class="note mut" id="hint">Each ride is charged on its day. Cancel any time before the car leaves.</p>
+</section>
+
+<style>
+.plan{padding:18px}
+#actAs{margin-bottom:12px}
+.week{display:grid;gap:8px}
+.wd{display:grid;grid-template-columns:2.8em minmax(0,1fr);align-items:center;gap:10px}
+.wd b{font-weight:800;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--soft);border-radius:14px}
+.seg button{border:0;border-radius:10px;font-weight:600;font-size:14px;padding:0 2px;background:none;min-height:40px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.seg button[aria-pressed=true][data-v=to]{background:var(--am);color:#1d1300}
+.seg button[aria-pressed=true][data-v=back]{background:var(--pm);color:#fff}
+.seg button[aria-pressed=true][data-v=both]{background:linear-gradient(135deg,var(--am) 0 50%,var(--pm) 50%);color:#fff;text-shadow:0 1px 2px #0007}
+.presets{display:flex;gap:8px;overflow-x:auto;margin:14px 0 0;scrollbar-width:none;padding-bottom:2px}.presets::-webkit-scrollbar{display:none}
+.presets button{flex:none;border-radius:99px;font-size:14px;font-weight:600;min-height:40px;background:var(--soft);border-color:transparent}
+.psave{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.psum{flex:1 1 180px;font-size:14px}.psum b{font-size:17px;display:block}
+#savePlan{min-height:50px;border-radius:14px;padding:0 22px}
+#savePlan:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section class="sec" id="plan">
+  <h2>Weekly plan</h2>
+  <div class="card plan">
+    <select id="actAs" hidden aria-label="Passenger"></select>
+    <p class="mut" id="planWho" style="font-size:14px;margin:0 0 14px">Pick your regular days. <b>Office</b> = morning ride, <b>Home</b> = evening ride, <b>Both</b> = both ways. Seats book automatically every week.</p>
+    <div class="week" id="week"></div>
+    <div class="presets">
+      <button data-preset="both">Both ways, Mon–Fri</button>
+      <button data-preset="to">Mornings only</button>
+      <button data-preset="back">Evenings only</button>
+      <button data-preset="off">Clear all</button>
+    </div>
+    <div class="psave"><div class="psum" id="psum"></div><button id="savePlan" disabled>Save plan</button></div>
+  </div>
+</section>
+
+<style>
+.money{padding:18px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.stat{padding:14px;border-radius:16px;background:var(--soft)}.stat small{font-size:13px;color:var(--mut);font-weight:600;display:block}
+.stat b{font-size:clamp(22px,5vw,28px);font-weight:800;letter-spacing:-.02em}
+.stat.due{background:var(--badS)}.stat.due b{color:var(--bad)}.stat.ok{background:var(--okS)}.stat.ok b{color:var(--ok)}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lrow:last-child{border-bottom:0}
+.lrow .lm{flex:1;display:grid}.lrow .lm b{font-size:15px}.lrow .lm span{font-size:13px;color:var(--mut)}
+.bal{font-weight:800;font-size:14px;padding:6px 10px;border-radius:99px;white-space:nowrap}
+.bal.due{background:var(--badS);color:var(--bad)}.bal.ok{background:var(--okS);color:var(--ok)}
+.empty{padding:16px 0;color:var(--mut);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts>*{flex:1 1 160px}
+</style>
+<section class="sec" id="money">
+  <h2 id="ledgerTitle">My rides &amp; payments</h2>
+  <div class="card money">
+    <div class="stats" id="stats"></div>
+    <div id="ledger"></div>
+    <div class="acts" id="ownerCopy" hidden><a class="wa" id="waBal" href="https://wa.me/" target="_blank" rel="noopener">Send balances on WhatsApp</a><button id="copyBtn">Copy text</button></div>
+  </div>
+</section>
+
+<style>
+.drv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{padding:18px}.box h3{font-size:17px;margin-bottom:4px}.box p{font-size:13px;margin:0 0 12px}
+.ir{display:flex;gap:8px}.ir>button{flex:none}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.g2 label{font-size:13px;color:var(--mut);font-weight:600;display:grid;gap:4px}
+.hist{font-size:14px;margin-top:10px;max-height:220px;overflow:auto}
+.hist div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.prim{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%}
+</style>
+<section class="sec" id="driver" hidden>
+  <h2>Driver tools</h2>
+  <div class="drv">
+    <div class="card box">
+      <h3>Record a payment</h3><p class="mut">Cash or UPI received from a passenger.</p>
+      <div class="g2"><select id="payWho" aria-label="Who paid"></select><input id="payAmt" type="number" min="1" step="1" inputmode="numeric" placeholder="₹ amount" aria-label="Amount in rupees"></div>
+      <button id="payBtn" class="prim">Save payment</button>
+      <div class="hist" id="payHist"></div>
+    </div>
+    <div class="card box">
+      <h3>Passengers</h3><p class="mut">Add someone who won’t use the app, then pick them in Weekly plan to book for them.</p>
+      <div class="ir"><input id="newName" placeholder="Name, e.g. Priya" maxlength="40"><button id="addPerson">Add</button></div>
+      <h3 style="margin-top:18px">Invite colleagues</h3><p class="mut">Share this page from the Share menu first, so the link opens for them.</p>
+      <a class="wa" id="waInvite" href="https://wa.me/" target="_blank" rel="noopener" style="width:100%">Send invite on WhatsApp</a>
+    </div>
+    <div class="card box">
+      <h3>Trip settings</h3><p class="mut">A new fare applies to new bookings only.</p>
+      <div class="g2"><label>Fare (₹)<input id="sFare" type="number" min="0" step="1"></label><label>Seats<input id="sSeats" type="number" min="1" max="7" step="1"></label></div>
+      <div class="g2"><label>To office<input id="sTo" type="time"></label><label>Back home<input id="sBack" type="time"></label></div>
+      <button id="saveS" class="prim">Save settings</button>
+    </div>
+  </div>
+</section>
+<div style="height:40px"></div>
+</main>
+
+<style>
+.tabbar{display:none}
+@media(max-width:720px){
+  body{padding-bottom:84px}
+  .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:5;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:6px}
+  .tabbar a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:700;color:var(--mut);text-decoration:none;border-radius:14px;min-height:44px}
+  .tabbar a:active{background:var(--soft)}
+  .tabbar svg{width:22px;height:22px}
+}
+#toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav class="tabbar" aria-label="Sections">
+  <a href="#trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Trips</a>
+  <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg>Plan</a>
+  <a href="#money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>Money</a>
+  <a href="#driver" id="tabDriver" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.3 3.5 9.5M14.4 11.3l6.1-1.8"/></svg>Driver</a>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const t12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+pad(m)+' '+ap};
+const today=ymd(new Date());
+const SUN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+const HUES=['#6d5dfc','#e8590c','#0ca678','#d6336c','#1c7ed6','#f08c00','#7048e8','#2f9e44','#c2255c','#1098ad'];
+const hue=p=>{let h=0;for(const c of String(p))h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
+const ini=n=>{const w=String(n).trim().split(/\s+/);return((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()};
+const avatar=p=>`<span class="av" style="background:${hue(p)}">${esc(ini(nameOf(p)))}</span>`;
+
+let db=null,user=null,me=null,owner=false;
+let S={fare:50,seats:4,to:'10:00',back:'19:40',days:[1,2,3,4,5]};
+let B=[],ALL={},PAY=[],PPL=[],PL=[],prof={},busy=new Set(),actAs='',sel='';
+let gotB=false,gotPL=false,autoRan=false,draft=null,draftFor=null,dirty=false;
+const DOW=[['1','Mon'],['2','Tue'],['3','Wed'],['4','Thu'],['5','Fri']];
+const OPT=[['off','Off'],['to','Office'],['back','Home'],['both','Both']];
+const PAGE='https://claude.ai/artifact/8PQyaYh9v7BX5n519rHr8V';
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function nextDays(){const out=[],d=new Date();d.setHours(0,0,0,0);let g=0;while(out.length<5&&g++<21){if(S.days.includes(d.getDay()))out.push(ymd(d));d.setDate(d.getDate()+1)}return out}
+function nameOf(pid){if(!pid)return'Someone';if(pid.startsWith('m_')){const p=PPL.find(x=>x.pid===pid);return p?p.name:'Passenger'}return(prof[pid]&&prof[pid].name)||'Colleague'}
+function allPids(){const s=new Set();B.forEach(b=>s.add(b.pid));PAY.forEach(p=>s.add(p.pid));PPL.forEach(p=>s.add(p.pid));PL.forEach(p=>s.add(p.pid));if(me&&!owner)s.add(me);return[...s].filter(Boolean)}
+async function loadProfiles(){if(!user)return;const ids=allPids().filter(p=>!p.startsWith('m_'));if(!ids.length)return;try{prof={...prof,...(await user.profiles(ids)||{})}}catch(e){}}
+
+const slotsFor=v=>v==='both'?['to','back']:v==='to'?['to']:v==='back'?['back']:[];
+const planOf=pid=>PL.find(p=>p.pid===pid);
+function past(d,slot){if(d<today)return true;if(d>today)return false;const[h,m]=(slot==='to'?S.to:S.back).split(':').map(Number);const n=new Date();return n.getHours()*60+n.getMinutes()>=h*60+m}
+const riders=(d,slot)=>B.filter(b=>b.date===d&&b.slot===slot).sort((a,b)=>(a.at||0)-(b.at||0));
+const taken=(d,slot)=>riders(d,slot).length;
+function putB(id,d,slot,pid,src){return db.doc('bookings/'+id).set({id,date:d,slot,pid,fare:Number(S.fare)||0,at:Date.now(),src,status:'on'})}
+function offB(id){const ex=ALL[id];return db.doc('bookings/'+id).set({...(ex||{}),id,status:'off',at:Date.now()})}
+async function applyPlan(pid,force){
+  const p=planOf(pid);if(!p)return 0;let n=0;
+  for(const d of nextDays()){const want=slotsFor(p.days&&p.days[String(pd(d).getDay())]);
+    for(const slot of['to','back']){if(past(d,slot))continue;const id=`${d}_${slot}_${pid}`,ex=ALL[id],on=ex&&ex.status!=='off';
+      try{if(want.includes(slot)){if(on||(ex&&!force)||taken(d,slot)>=S.seats)continue;await putB(id,d,slot,pid,'plan');n++}
+      else if(force&&on&&ex.src==='plan'){await offB(id)}}catch(e){}}}
+  return n;
+}
+async function autoFill(){if(autoRan||!gotB||!gotPL||!db)return;autoRan=true;for(const pid of(owner?PL.map(p=>p.pid):[me]))await applyPlan(pid,false)}
+
+const target=()=>owner?actAs:me;
+const fmtDay=d=>d===today?'Today':pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+
+function renderNext(){
+  const el=$('#next');let found=null;
+  for(const d of nextDays())for(const slot of['to','back']){if(found||past(d,slot))continue;
+    if(owner?taken(d,slot)>0:riders(d,slot).some(b=>b.pid===me))found=[d,slot]}
+  if(!db){el.innerHTML=`<div class="ic">${SUN}</div><div><small>Next ride</small><b>Sign in to see your rides</b></div>`;return}
+  if(!found){el.className='card next';el.innerHTML=`<div class="ic">${SUN}</div><div><small>Next ride</small><b>${owner?'No bookings yet this week':'No rides booked yet'}</b></div><a class="st" href="${owner?'#driver':'#plan'}" style="color:inherit;text-decoration:none">${owner?'Invite ↓':'Set plan ↓'}</a>`;return}
+  const[d,slot]=found,n=taken(d,slot);
+  el.className='card next '+slot;
+  el.innerHTML=`<div class="ic">${slot==='to'?SUN:MOON}</div><div><small>${owner?'Next trip':'Your next ride'}</small><b>${esc(fmtDay(d))} · ${esc(t12(slot==='to'?S.to:S.back))}</b><small>${slot==='to'?'Madhapur → T-Hub':'T-Hub → Madhapur'}</small></div><span class="st ok">${owner?n+' rider'+(n>1?'s':''):'Booked ✓'}</span>`;
+}
+function renderDays(){
+  const days=nextDays();if(!days.includes(sel))sel=days[0];const t=target();
+  $('#days').innerHTML=days.map(d=>{const dt=pd(d),a=taken(d,'to')/S.seats,b=taken(d,'back')/S.seats,mine=t&&B.some(x=>x.date===d&&x.pid===t);
+    return `<button class="pill" data-sel="${d}" aria-pressed="${d===sel}"><span class="dn">${d===today?'Today':esc(dt.toLocaleDateString('en-IN',{weekday:'short'}))}</span><span class="dd">${dt.getDate()}</span><span class="bars"><i style="--c:var(--am);--f:${a}"></i><i style="--c:var(--pm);--f:${b}"></i></span>${mine?'<span class="dot" aria-label="Booked"></span>':''}</button>`}).join('');
+}
+function tripHTML(d,slot){
+  const t=target(),list=riders(d,slot),n=list.length,seats=S.seats,mine=t&&list.some(b=>b.pid===t),id=`${d}_${slot}_${t}`;
+  let btn;
+  if(!db)btn=`<button class="go" disabled>Sign in to book</button>`;
+  else if(!owner&&past(d,slot))btn=`<button class="go" disabled>Departed</button>`;
+  else if(!t)btn=`<button class="go" disabled>${owner?'Pick a passenger in Weekly plan':'Loading…'}</button>`;
+  else if(mine)btn=`<button class="go cancel" data-cancel="${esc(id)}" ${busy.has(id)?'disabled':''}>Cancel${owner?' for '+esc(nameOf(t)):' my seat'}</button>`;
+  else if(n>=seats)btn=`<button class="go" disabled>Car full</button>`;
+  else btn=`<button class="go" data-book="${esc(d)}|${slot}" ${busy.has(id)?'disabled':''}>Book${owner?' for '+esc(nameOf(t)):' seat'} · ${rs(S.fare)}</button>`;
+  const chips=list.map(b=>`<div class="st${b.pid===me?' me':''}">${avatar(b.pid)}<span class="n">${esc(b.pid===me?'You':nameOf(b.pid))}</span>${owner?`<button aria-label="Remove ${esc(nameOf(b.pid))}" data-cancel="${esc(b.id)}">×</button>`:''}</div>`).join('')
+    +Array.from({length:Math.max(0,seats-n)},()=>`<div class="st free"><span class="av">+</span><span class="n">Free seat</span></div>`).join('');
+  return `<div class="card trip ${slot}"><div class="tt"><div class="ic">${slot==='to'?SUN:MOON}</div><div><b>${slot==='to'?'To office':'Back home'}</b><small>${slot==='to'?'Madhapur → T-Hub':'T-Hub → Madhapur'}</small></div><div class="time num">${esc(t12(slot==='to'?S.to:S.back)).replace(/ (am|pm)/,'<small>$1</small>')}</div></div>
+    <div class="seatsx">${chips}</div><div class="foot"><span class="left">${seats-n} of ${seats} free</span>${btn}</div></div>`;
+}
+function renderBoard(){renderDays();$('#board').innerHTML=tripHTML(sel,'to')+tripHTML(sel,'back');renderNext()}
+
+function ledgerRows(){
+  return allPids().map(pid=>{const rides=B.filter(b=>b.pid===pid&&b.date<=today);const fare=rides.reduce((s,b)=>s+(Number(b.fare)||0),0);const paid=PAY.filter(p=>p.pid===pid).reduce((s,p)=>s+(Number(p.amt)||0),0);
+    return{pid,name:nameOf(pid),rides:rides.length,fare,paid,bal:fare-paid,up:B.filter(b=>b.pid===pid&&b.date>today).length}}).sort((a,b)=>b.bal-a.bal||a.name.localeCompare(b.name));
+}
+const balPill=r=>r.bal>0?`<span class="bal due num">${rs(r.bal)} due</span>`:r.bal<0?`<span class="bal ok num">${rs(-r.bal)} credit</span>`:`<span class="bal ok">Settled</span>`;
+function renderLedger(){
+  let rows=ledgerRows();
+  if(owner){
+    const tot=rows.reduce((s,r)=>s+Math.max(r.bal,0),0),earn=rows.reduce((s,r)=>s+r.paid,0);
+    $('#stats').innerHTML=`<div class="stat ok"><small>Collected</small><b class="num">${rs(earn)}</b></div><div class="stat ${tot>0?'due':''}"><small>To collect</small><b class="num">${rs(tot)}</b></div>`;
+  }else{
+    const r=rows.find(x=>x.pid===me)||{rides:0,bal:0,up:0,paid:0,fare:0};rows=[];
+    $('#stats').innerHTML=`<div class="stat ${r.bal>0?'due':'ok'}"><small>${r.bal>0?'You owe':r.bal<0?'Credit':'Balance'}</small><b class="num">${r.bal?rs(Math.abs(r.bal)):'Settled'}</b></div><div class="stat"><small>Rides · upcoming</small><b class="num">${r.rides} · ${r.up}</b></div>`;
+    $('#ledger').innerHTML=`<div class="lrow"><div class="lm"><b>${rs(r.fare)} in rides</b><span>${rs(r.paid)} paid so far · pay the driver by cash or UPI</span></div></div>`;return;
+  }
+  $('#ledger').innerHTML=rows.length?rows.map(r=>`<div class="lrow">${avatar(r.pid)}<div class="lm"><b>${esc(r.name)}</b><span class="num">${r.rides} ride${r.rides===1?'':'s'} · ${rs(r.paid)} paid</span></div>${balPill(r)}</div>`).join(''):'<div class="empty">No passengers yet. Send the invite from Driver tools.</div>';
+}
+function renderDriver(){
+  if(!owner)return;
+  const pids=allPids(),opts=pids.map(p=>`<option value="${esc(p)}">${esc(nameOf(p))}</option>`).join('');
+  if(actAs&&!pids.includes(actAs))actAs='';
+  $('#actAs').innerHTML=`<option value="">Choose a passenger…</option>`+opts;$('#actAs').value=actAs;
+  const pw=$('#payWho').value;$('#payWho').innerHTML=`<option value="">Who paid?</option>`+opts;if(pids.includes(pw))$('#payWho').value=pw;
+  const h=[...PAY].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,30);
+  $('#payHist').innerHTML=h.map(p=>`<div><span>${esc(nameOf(p.pid))} <span class="mut">· ${esc(new Date(p.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</span></span><span class="num">${rs(p.amt)} <button data-delpay="${esc(p.id)}" aria-label="Delete payment" style="min-height:32px;height:32px;width:32px;padding:0;color:var(--bad);border:0;background:none">×</button></span></div>`).join('')||'<span class="mut">No payments recorded yet.</span>';
+}
+function loadDraft(force){const t=target();if(!force&&dirty&&draftFor===t)return;const p=planOf(t);draft={...(p&&p.days||{})};draftFor=t;dirty=false}
+function renderPlan(){
+  const t=target();
+  if(owner){$('#actAs').hidden=false;$('#planWho').textContent=t?`Setting ${nameOf(t)}’s regular days. Trip buttons above now book for them too.`:'Choose a passenger to set their regular days or book trips for them.'}
+  if(!draft||draftFor!==t)loadDraft(true);
+  const dis=!t||!db;
+  $('#week').innerHTML=DOW.map(([k,l])=>{const v=draft[k]||'off';return `<div class="wd"><b>${l}</b><div class="seg" role="group" aria-label="${l}">${OPT.map(([o,ol])=>`<button data-day="${k}" data-v="${o}" aria-pressed="${v===o}" ${dis?'disabled':''}>${ol}</button>`).join('')}</div></div>`}).join('');
+  document.querySelectorAll('[data-preset]').forEach(b=>b.disabled=dis);
+  const rides=DOW.reduce((s,[k])=>s+slotsFor(draft[k]).length,0);
+  $('#psum').innerHTML=rides?`<b class="num">${rides} ride${rides>1?'s':''} a week</b><span class="mut num">≈ ${rs(rides*S.fare)}/week · ${rs(rides*S.fare*4.3)}/month</span>`:'<b>No regular days</b><span class="mut">You can still book single trips above.</span>';
+  $('#savePlan').disabled=dis||!dirty;$('#savePlan').textContent=dirty?'Save plan':'Saved ✓';
+}
+function weekText(){
+  const lines=['🚗 *Office carpool this week*',`To T-Hub ${t12(S.to)} · Back ${t12(S.back)} · ${rs(S.fare)}/ride`,''];
+  for(const d of nextDays()){lines.push('*'+pd(d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+'*');
+    for(const[slot,lab]of[['to','☀️ Office'],['back','🌙 Home']]){const l=riders(d,slot).map(b=>nameOf(b.pid));lines.push(`${lab}: ${l.length?l.join(', '):'—'} (${S.seats-l.length} free)`)}}
+  lines.push('','Book or cancel: '+PAGE);return lines.join('\n');
+}
+function balText(){
+  const rows=ledgerRows().filter(r=>r.bal>0);
+  return rows.length?`Carpool balances (${rs(S.fare)}/ride) as of ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'})}:\n`+rows.map(r=>`• ${r.name}: ${r.rides} rides, ${rs(r.bal)} due`).join('\n')+`\nDetails: ${PAGE}\nThanks! 🚗`:'Everyone is settled up. Thanks all! 🚗';
+}
+function renderShare(){$('#waWeek').href=wa(weekText());if(owner){$('#waBal').href=wa(balText());$('#waInvite').href=wa(`Hi! I drive to T-Hub every weekday from Madhapur (leave ${t12(S.to)}, return ${t12(S.back)}). ${rs(S.fare)} per ride. Set your days and book a seat here: ${PAGE}`)}}
+function fillSettings(){$('#sFare').value=S.fare;$('#sSeats').value=S.seats;$('#sTo').value=S.to;$('#sBack').value=S.back}
+async function renderAll(){await loadProfiles();renderBoard();renderLedger();renderDriver();renderPlan();renderShare()}
+
+document.addEventListener('click',async e=>{
+  const ds=e.target.closest('[data-sel]');if(ds){sel=ds.dataset.sel;renderBoard();return}
+  const bk=e.target.closest('[data-book]'),cn=e.target.closest('[data-cancel]'),dp=e.target.closest('[data-delpay]');
+  if(bk&&db){
+    const[d,slot]=bk.dataset.book.split('|'),pid=target();if(!pid)return;const id=`${d}_${slot}_${pid}`;if(busy.has(id))return;
+    if(taken(d,slot)>=S.seats){toast('Sorry, that trip just filled up.');return}
+    busy.add(id);renderBoard();
+    try{await putB(id,d,slot,pid,'manual');toast('Seat booked 🎉')}catch(err){toast('Could not book. You may need access to book.')}
+    busy.delete(id);renderBoard();
+  }else if(cn&&db){
+    const id=cn.dataset.cancel;if(busy.has(id))return;busy.add(id);renderBoard();
+    try{await offB(id);toast('Seat cancelled for this trip')}catch(err){toast('Could not cancel that seat.')}
+    busy.delete(id);renderBoard();
+  }else if(dp&&db&&owner){try{await db.doc('payments/'+dp.dataset.delpay).delete();toast('Payment removed')}catch(err){toast('Could not remove payment.')}}
+});
+$('#actAs').addEventListener('change',e=>{actAs=e.target.value;dirty=false;loadDraft(true);renderBoard();renderPlan()});
+$('#week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b||!draft)return;draft[b.dataset.day]=b.dataset.v;dirty=true;renderPlan()});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{if(!draft)return;DOW.forEach(([k])=>draft[k]=b.dataset.preset);dirty=true;renderPlan()}));
+$('#savePlan').addEventListener('click',async()=>{
+  const pid=target();if(!pid||!db)return;$('#savePlan').disabled=true;
+  const days={};DOW.forEach(([k])=>days[k]=draft[k]||'off');
+  try{await db.doc('plans/'+pid).set({pid,days,at:Date.now()});const i=PL.findIndex(p=>p.pid===pid);if(i>=0)PL[i]={pid,days};else PL.push({pid,days});
+    dirty=false;const n=await applyPlan(pid,true);toast(n?`Plan saved · ${n} seat${n>1?'s':''} booked this week`:'Plan saved')}catch(e){toast('Could not save the plan.')}
+  renderAll();
+});
+$('#addPerson').addEventListener('click',async()=>{
+  const n=$('#newName').value.trim();if(!n||!db)return;const pid='m_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{await db.doc('people/'+pid).set({pid,name:n,at:Date.now()});$('#newName').value='';actAs=pid;toast(n+' added')}catch(e){toast('Could not add passenger.')}
+});
+$('#payBtn').addEventListener('click',async()=>{
+  const pid=$('#payWho').value,amt=Math.round(Number($('#payAmt').value));if(!pid||!(amt>0)){toast('Choose who paid and the amount.');return}
+  const id='p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);$('#payBtn').disabled=true;
+  try{await db.doc('payments/'+id).set({id,pid,amt,at:Date.now()});$('#payAmt').value='';toast(rs(amt)+' recorded for '+nameOf(pid))}catch(e){toast('Could not save payment.')}
+  $('#payBtn').disabled=false;
+});
+$('#saveS').addEventListener('click',async()=>{
+  const n={...S,fare:Math.max(0,Math.round(Number($('#sFare').value))||0),seats:Math.min(7,Math.max(1,Math.round(Number($('#sSeats').value))||4)),to:$('#sTo').value||S.to,back:$('#sBack').value||S.back};
+  try{await db.doc('settings/main').set(n);toast('Settings saved')}catch(e){toast('Could not save settings.')}
+});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(balText());toast('Copied. Paste it in your group chat.')}catch(e){toast('Copy was blocked by the browser.')}});
+
+(async()=>{
+  const timer=setTimeout(()=>{if(!gotB)$('#board').innerHTML='<div class="status">Still connecting… If this stays, reload the page or check that you are signed in.</div>'},10000);
+  renderBoard();renderShare();
+  try{db=await claude.use('db');user=await claude.use('user')}catch(e){}
+  if(!db){clearTimeout(timer);$('#who').textContent='Sign in to Claude to see and book trips.';$('#board').innerHTML='<div class="status">Bookings are shared through your Claude sign-in. Open this page while signed in to book seats.</div>';renderNext();return}
+  try{owner=(await user?.isOwner())??false}catch(e){}
+  try{me=user?await user.id():null}catch(e){}
+  try{if(user&&me)prof={...prof,...(await user.profiles([me]))}}catch(e){}
+  const first=((prof[me]&&prof[me].name)||'').split(' ')[0];
+  $('#who').textContent=owner?`You’re driving${first?', '+first:''} · ${t12(S.to)} & ${t12(S.back)}`:`Hi ${first||'there'} 👋 · book your seat below`;
+  if(owner){$('#driver').hidden=false;$('#tabDriver').hidden=false;$('#ownerCopy').hidden=false;$('#ledgerTitle').textContent='Who owes what';$('#hint').textContent='As the driver, pick a passenger in Weekly plan to book for them. Tap × to remove someone, e.g. a no-show.'}
+  fillSettings();
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){S={...S,...s.data()};fillSettings();renderAll()}},()=>{});
+  db.collection('plans').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;PL=s.docs.map(d=>d.data());gotPL=true;loadDraft(false);renderAll();autoFill()},()=>{});
+  db.collection('bookings').onSnapshot(s=>{clearTimeout(timer);const all=s.docs.map(d=>d.data());ALL={};all.forEach(b=>ALL[b.id]=b);B=all.filter(b=>b.status!=='off');renderAll();if(!(s.metadata&&s.metadata.fromCache)){gotB=true;autoFill()}},()=>{clearTimeout(timer);$('#board').innerHTML='<div class="status">Could not load bookings. Reload to try again.</div>'});
+  db.collection('payments').onSnapshot(s=>{PAY=s.docs.map(d=>d.data());renderAll()},()=>{});
+  db.collection('people').onSnapshot(s=>{PPL=s.docs.map(d=>d.data());renderAll()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
