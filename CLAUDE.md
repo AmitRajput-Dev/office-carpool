@@ -13,9 +13,18 @@ In the prototype, auto-booking only ran when someone opened the page. The schedu
 
 ## Repo state & commands
 
-- No app code yet. Repo = specs (`docs/`), schema (`supabase/schema.sql`), prototype (`prototype/`).
+Next.js 16 conventions (`proxy.ts` instead of middleware, async `params`/`searchParams`, `PageProps`/`LayoutProps` globals) are in @AGENTS.md.
+
+- `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`. No test runner yet.
+- Regenerate DB types after a migration: `curl -s -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" https://api.supabase.com/v1/projects/fvngwytahqdixmfgiwxa/types/typescript | python3 -c 'import sys,json;print(json.load(sys.stdin)["types"])' > lib/supabase/database.types.ts`
 - Prototype preview: `npx serve prototype`, then `preview.html` (rider Ravi), `?user=priya` (second rider; open two tabs to see live sync), `?owner=1` (driver), `?reset=1` (clear data). `dev-shim.js` fakes the `claude.use()` runtime with localStorage.
-- Once scaffolded, list the dev/build/lint/test commands here.
+
+## Auth flow
+
+- `proxy.ts` refreshes the Supabase session on every request and redirects signed-out users to `/login` (`/login` and `/auth/*` are public).
+- Magic link: server action `sendMagicLink` → Supabase's default email → `/auth/callback?code=…` → `exchangeCodeForSession` (PKCE). The link must be opened in the same browser that requested it.
+- Supabase free tier with built-in email: templates can't be edited, mail goes only to the Supabase org's team members, and only 2 emails/hour. Riders need custom SMTP (or Google sign-in) before they can sign in.
+- On deploy, set Supabase Auth `site_url` and `uri_allow_list` to the production URL (currently `http://localhost:3000`).
 
 ## Stack (do not change without asking)
 

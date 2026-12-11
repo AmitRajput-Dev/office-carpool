@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --page: #f2f3f8;
+  --card: #ffffff;
+  --soft: #f6f7fb;
+  --ink: #11131b;
+  --mut: #687084;
+  --line: #e5e7ef;
+  --am: #f59e0b;
+  --am-soft: #fff5df;
+  --pm: #5145e5;
+  --pm-soft: #efeeff;
+  --ok: #0f8a55;
+  --ok-soft: #e3f7ec;
+  --bad: #d92d20;
+  --bad-soft: #fdecea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0e15;
+    --card: #151a25;
+    --soft: #1b2130;
+    --ink: #eef0f7;
+    --mut: #97a0b5;
+    --line: #252c3b;
+    --am-soft: #2b2212;
+    --pm: #8b84ff;
+    --pm-soft: #1d1b3d;
+    --ok: #4fd699;
+    --ok-soft: #12301f;
+    --bad: #ff8a80;
+    --bad-soft: #3a1715;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-am: var(--am);
+  --color-am-soft: var(--am-soft);
+  --color-pm: var(--pm);
+  --color-pm-soft: var(--pm-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-wa: #1fa855;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 22px;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 10px 30px -10px rgb(16 24 40 / 0.12);
+}
+
+@utility bg-hero {
+  background:
+    radial-gradient(120% 90% at 100% 0, #7c5cff55, transparent 60%),
+    linear-gradient(150deg, #12123a, #2a2380 55%, #4b36c9);
+}
+
+@utility press {
+  transition: transform 120ms ease;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
