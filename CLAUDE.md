@@ -35,7 +35,15 @@ Next.js 16 conventions (`proxy.ts` instead of middleware, async `params`/`search
 - Magic link: server action `sendMagicLink` → Supabase's default email → `/auth/callback?code=…` → `exchangeCodeForSession` (PKCE). The link must be opened in the same browser that requested it.
 - Google: server action `signInWithGoogle` → Google → `/auth/callback` (same PKCE exchange). The login page shows the Google button only when Supabase reports the provider enabled (`/auth/v1/settings`).
 - Supabase free tier with built-in email: templates can't be edited, mail goes only to the Supabase org's team members, and only 2 emails/hour. Riders sign in with Google; email links are a fallback for the driver.
-- On deploy, set Supabase Auth `site_url` and `uri_allow_list` to the production URL (currently `http://localhost:3000`).
+- Supabase Auth `site_url` is the production URL; `uri_allow_list` holds `http://localhost:3000/**` and `https://office-carpool.vercel.app/**`. A new domain must be added there or sign-in redirects fall back to `site_url`.
+- Google OAuth client lives in Google Cloud project `project-00086cc6-1906-4137-8d8`. Its only redirect URI is Supabase's callback, so new app domains need no change there.
+
+## Deployment
+
+- Vercel project `tirri/office-carpool`, connected to GitHub `AmitRajput-Dev/office-carpool`: every push to `main` deploys to production at https://office-carpool.vercel.app.
+- Functions run in `syd1`, next to the Supabase database (ap-southeast-2). Keep them co-located; each page load makes several DB round trips.
+- Vercel env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (production + preview), `NEXT_PUBLIC_APP_URL` (production). `SUPABASE_DB_URL` and `SUPABASE_ACCESS_TOKEN` are local tooling only; never add them to Vercel.
+- The production domain is public; per-deployment URLs are behind Vercel Authentication (use `vercel curl`).
 
 ## Stack (do not change without asking)
 
